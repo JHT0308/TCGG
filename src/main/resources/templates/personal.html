@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>个人中心</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <style>
+        .profile-card { border-radius: 20px; overflow: hidden; }
+        .profile-header { background: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa); color: #fff; padding: 44px 30px 36px; text-align: center; position: relative; }
+        .profile-header::before { content: ''; position: absolute; top: -40%; right: -15%; width: 250px; height: 250px; background: rgba(255,255,255,0.06); border-radius: 50%; }
+        .profile-body { padding: 28px; }
+        .avatar-wrapper { position: relative; display: inline-block; }
+        .avatar-wrapper img { width: 96px; height: 96px; object-fit: cover; border: 4px solid rgba(255,255,255,0.8); box-shadow: 0 8px 24px rgba(99,102,241,0.3); }
+        .avatar-overlay { position: absolute; bottom: 2px; right: 2px; background: #fff; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); cursor: pointer; font-size: 13px; }
+        .btn-save { background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; padding: 11px; border-radius: 10px; font-weight: 600; box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+        .btn-save:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(99,102,241,0.4); background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+        .quick-link { border: 1px solid #f1f5f9; border-radius: 12px; transition: all 0.2s; }
+        .quick-link:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99,102,241,0.1); border-color: #e0e7ff; }
+        .stat-box { background: linear-gradient(135deg, #f0f4ff, #ede9fe); border-radius: 14px; }
+        .stat-box a { text-decoration: none; }
+        .stat-num { font-size: 1.4rem; font-weight: 700; color: #6366f1; }
+        .stat-label { font-size: 0.78rem; color: #94a3b8; }
+        .quick-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    </style>
+</head>
+<body>
+<div th:insert="~{common/header}"></div>
+<div class="container py-5">
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-5">
+            <div class="card profile-card shadow-lg fade-in">
+                <div class="profile-header">
+                    <div class="avatar-wrapper mb-3">
+                        <img id="avatarShow" th:src="${user.avatar}" class="rounded-circle">
+                        <div class="avatar-overlay" onclick="$('#avatarFile').click()">&#128247;</div>
+                        <input type="file" id="avatarFile" class="d-none" accept="image/*">
+                    </div>
+                    <h5 class="mb-0 fw-bold" th:text="${user.nickname}"></h5>
+                    <small style="color:#c4b5fd;">@<span th:text="${user.username}"></span></small>
+                </div>
+                <div class="profile-body">
+                    <div class="stat-box d-flex justify-content-around p-3 mb-4">
+                        <a th:href="@{/follow/list(tab='followers')}" class="text-center">
+                            <div class="stat-num" th:text="${followerCount}">0</div>
+                            <div class="stat-label">粉丝</div>
+                        </a>
+                        <a th:href="@{/follow/list(tab='following')}" class="text-center">
+                            <div class="stat-num" th:text="${followingCount}">0</div>
+                            <div class="stat-label">关注</div>
+                        </a>
+                    </div>
+                    <form th:action="@{/user/updateInfo}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" style="color:#64748b;">用户名（不可修改）</label>
+                            <input type="text" class="form-control bg-light" th:value="${user.username}" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" style="color:#64748b;">昵称</label>
+                            <input type="text" name="nickname" class="form-control" th:value="${user.nickname}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" style="color:#64748b;">手机号</label>
+                            <input type="text" name="phone" class="form-control" th:value="${user.phone}" placeholder="请输入手机号">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold" style="color:#64748b;">账号角色</label>
+                            <input type="text" class="form-control bg-light" th:value="${user.role == 1 ? '管理员' : '普通用户'}" disabled>
+                        </div>
+                        <button class="btn btn-save text-white w-100">保存修改</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card shadow-sm mb-4 fade-in">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3" style="color:#1e293b;">快捷操作</h6>
+                    <div class="d-flex flex-column gap-2">
+                        <a href="/tucao/my" class="card quick-link p-3 text-decoration-none">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="quick-icon" style="background:#f0f4ff;">&#128196;</div>
+                                <div>
+                                    <div class="fw-bold" style="color:#1e293b;">我的帖子</div>
+                                    <small style="color:#94a3b8;">查看和管理我发布的帖子</small>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/tucao/publish" class="card quick-link p-3 text-decoration-none">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="quick-icon" style="background:#f0fdf4;">&#9997;&#65039;</div>
+                                <div>
+                                    <div class="fw-bold" style="color:#1e293b;">发布吐槽</div>
+                                    <small style="color:#94a3b8;">分享你的想法和故事</small>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/follow/list" class="card quick-link p-3 text-decoration-none">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="quick-icon" style="background:#fef3c7;">&#128101;</div>
+                                <div>
+                                    <div class="fw-bold" style="color:#1e293b;">我的关注</div>
+                                    <small style="color:#94a3b8;">查看粉丝和关注列表</small>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="/message/list" class="card quick-link p-3 text-decoration-none">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="quick-icon" style="background:#ede9fe;">&#128172;</div>
+                                <div>
+                                    <div class="fw-bold" style="color:#1e293b;">私信</div>
+                                    <small style="color:#94a3b8;">查看和发送私信</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow-sm fade-in">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3" style="color:#1e293b;">修改密码</h6>
+                    <form th:action="@{/user/changePassword}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" style="color:#64748b;">原密码</label>
+                            <input type="password" name="oldPassword" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" style="color:#64748b;">新密码</label>
+                            <input type="password" name="newPassword" class="form-control" required minlength="6">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" style="color:#64748b;">确认新密码</label>
+                            <input type="password" name="confirmPassword" class="form-control" required minlength="6">
+                        </div>
+                        <button class="btn btn-save text-white w-100">修改密码</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:insert="~{common/footer}"></div>
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:1050;">
+    <div id="toast" class="toast align-items-center text-white border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMsg"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function showToast(msg, type) {
+        var toast = document.getElementById('toast');
+        toast.className = 'toast align-items-center text-white border-0 bg-' + (type || 'success');
+        document.getElementById('toastMsg').textContent = msg;
+        new bootstrap.Toast(toast, {delay: 2000}).show();
+    }
+    $("#avatarFile").on("change", function () {
+        let file = this.files[0];
+        if (!file) return;
+        let formData = new FormData();
+        formData.append("file", file);
+        $.ajax({
+            url: "/user/uploadAvatar",
+            type: "POST",
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (res) {
+                $("#avatarShow").attr("src", res.data);
+                showToast("头像更新成功", "success");
+            }
+        })
+    })
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:style="'font-size:' + ${userSetting.fontSize} + 'px !important;'">
+<body th:classappend="${userSetting.theme == 'dark' ? 'dark-mode' : ''}">
+<style th:if="${userSetting.theme == 'dark'}">
+    body.dark-mode, body.dark-mode .bg-light { background: #1a1a2e !important; color: #e0e0e0 !important; }
+    body.dark-mode .card { background: #16213e !important; color: #e0e0e0 !important; }
+    body.dark-mode .card-body { color: #e0e0e0 !important; }
+    body.dark-mode .form-control, body.dark-mode .form-select { background: #0f3460 !important; color: #e0e0e0 !important; border-color: #333 !important; }
+    body.dark-mode .form-control:focus, body.dark-mode .form-select:focus { background: #0f3460 !important; color: #e0e0e0 !important; }
+    body.dark-mode .form-control::placeholder { color: #888 !important; }
+    body.dark-mode .text-dark, body.dark-mode .post-title { color: #e0e0e0 !important; }
+    body.dark-mode .text-muted, body.dark-mode .text-secondary, body.dark-mode small { color: #aaa !important; }
+    body.dark-mode .table { color: #e0e0e0 !important; }
+    body.dark-mode .table td, body.dark-mode .table th { border-color: #333 !important; color: #e0e0e0 !important; }
+    body.dark-mode .table-hover tbody tr:hover { background: #0f3460 !important; }
+    body.dark-mode .list-group-item { background: #16213e !important; color: #e0e0e0 !important; border-color: #333 !important; }
+    body.dark-mode .list-group-item:not(.active):hover { background: #0f3460 !important; }
+    body.dark-mode .dropdown-menu { background: #16213e !important; border-color: #333 !important; }
+    body.dark-mode .dropdown-item { color: #e0e0e0 !important; }
+    body.dark-mode .dropdown-item:hover { background: #0f3460 !important; }
+    body.dark-mode .dropdown-divider { border-color: #333 !important; }
+    body.dark-mode .alert-light { background: #16213e !important; color: #e0e0e0 !important; border-color: #333 !important; }
+    body.dark-mode .page-link { background: #16213e !important; color: #e0e0e0 !important; border-color: #333 !important; }
+    body.dark-mode .page-link:hover { background: #0f3460 !important; }
+    body.dark-mode .page-item.active .page-link { background: #667eea !important; border-color: #667eea !important; }
+    body.dark-mode .pagination > .disabled > .page-link { background: #0f3460 !important; color: #555 !important; }
+    body.dark-mode hr { border-color: #333 !important; }
+    body.dark-mode .add-form { background: #0f3460 !important; }
+    body.dark-mode .setting-item { border-color: #333 !important; }
+    body.dark-mode .empty-state { color: #888 !important; }
+    body.dark-mode img { filter: brightness(0.9); }
+    body.dark-mode .login-card, body.dark-mode .reg-card,
+    body.dark-mode .publish-card, body.dark-mode .edit-card,
+    body.dark-mode .msg-card, body.dark-mode .err-card { background: #16213e !important; }
+    body.dark-mode .filter-card, body.dark-mode .search-card,
+    body.dark-mode .settings-card, body.dark-mode .profile-card,
+    body.dark-mode .admin-card, body.dark-mode .comment-form-card,
+    body.dark-mode .detail-card, body.dark-mode .quick-link { background: #16213e !important; }
+    body.dark-mode .login-body, body.dark-mode .reg-body,
+    body.dark-mode .publish-body, body.dark-mode .edit-body,
+    body.dark-mode .settings-body, body.dark-mode .profile-body,
+    body.dark-mode .admin-body { color: #e0e0e0 !important; }
+</style>
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top" style="background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); z-index: 1030; box-shadow: 0 2px 10px rgba(0,0,0,0.15);">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/" style="font-size:1.3rem;">
+            <img th:if="${userSetting.theme == 'dark'}" src="/upload/logo_dark.png" width="28" height="28" class="rounded-circle me-1">
+            <img th:if="${userSetting.theme != 'dark'}" src="/upload/logo_light.png" width="28" height="28" class="rounded-circle me-1">
+            <span th:text="${siteSettings.get('siteName') ?: '吐槽罐罐'}"></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tucao/publish">发布吐槽</a></li>
+                <li th:if="${loginUser != null}" class="nav-item">
+                    <a class="nav-link" href="/tucao/my">我的帖子</a>
+                </li>
+                <li th:if="${loginUser != null and loginUser.role == 1}" class="nav-item">
+                    <a class="nav-link" href="/admin/index">管理后台</a>
+                </li>
+            </ul>
+            <div th:if="${loginUser == null}">
+                <a href="/user/login" class="btn btn-outline-light me-2 btn-sm">登录</a>
+                <a href="/user/register" class="btn btn-info btn-sm">注册</a>
+            </div>
+            <div th:unless="${loginUser == null}" class="d-flex align-items-center gap-2">
+                <a href="/notification/list" class="btn btn-outline-light btn-sm position-relative me-1" style="border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;">
+                    &#128276;
+                    <span id="notiBadge" class="position-absolute top-0 start-100 translate-middle badge bg-danger d-none" style="font-size:10px;padding:2px 5px;border-radius:10px;">0</span>
+                </a>
+                <div class="dropdown">
+                <button class="btn btn-outline-light dropdown-toggle btn-sm" data-bs-toggle="dropdown">
+                    <img th:src="${loginUser.avatar}" width="28" height="28" class="rounded-circle me-1">
+                    <span th:text="${loginUser.nickname}"></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/user/personal">👤 个人中心</a></li>
+                    <li><a class="dropdown-item" href="/follow/list">👥 我的关注</a></li>
+                    <li><a class="dropdown-item" href="/message/list">💬 私信 <span id="unreadBadge" class="badge bg-danger d-none" style="font-size:10px;"></span></a></li>
+                    <li><a class="dropdown-item" href="/user/settings">⚙️ 设置</a></li>
+                    <li th:if="${loginUser != null and loginUser.role == 1}"><a class="dropdown-item" href="/admin/index">🔧 管理后台</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="/user/logout">退出登录</a></li>
+                </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+<div style="height: 56px;"></div>
+<th:block th:if="${loginUser != null}">
+<script>
+$(function(){
+    $.get("/message/unreadCount", function(res){
+        if(res.code === 200 && res.data > 0){
+            $("#unreadBadge").text(res.data).removeClass("d-none");
+        }
+    });
+    $.get("/notification/unreadCount", function(res){
+        if(res.code === 200 && res.data > 0){
+            $("#notiBadge").text(res.data).removeClass("d-none");
+        }
+    });
+});
+</script>
+</th:block>
+</html>

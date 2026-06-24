@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<footer class="mt-5" style="background:linear-gradient(135deg,#1e1b4b,#312e81,#1e1b4b);color:#c7d2fe;">
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h5 class="fw-bold mb-3" style="color:#fff;" th:text="${siteSettings.get('siteName') ?: '吐槽罐罐'}"></h5>
+                <p class="small" style="color:#a5b4fc;line-height:1.8;" th:text="${siteSettings.get('siteDesc') ?: '一个自由表达、畅所欲言的社区平台'}"></p>
+            </div>
+            <div class="col-md-4">
+                <h6 class="fw-bold mb-3" style="color:#fff;">快捷链接</h6>
+                <ul class="list-unstyled small" style="line-height:2.2;">
+                    <li><a href="/" class="text-decoration-none" style="color:#a5b4fc;">首页</a></li>
+                    <li><a href="/tucao/publish" class="text-decoration-none" style="color:#a5b4fc;">发布吐槽</a></li>
+                    <li><a href="/user/login" class="text-decoration-none" style="color:#a5b4fc;">登录</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6 class="fw-bold mb-3" style="color:#fff;">关于我们</h6>
+                <p class="small mb-1" style="color:#a5b4fc;">基于 Spring Boot + Thymeleaf 构建</p>
+                <p class="small mb-0" style="color:#818cf8;" th:text="${siteSettings.get('siteFooter') ?: 'Powered by MiMoCode'}"></p>
+            </div>
+        </div>
+        <hr style="border-color:rgba(165,180,252,0.15);">
+        <p class="text-center small mb-0" style="color:#818cf8;">
+            &copy; 2026 <span th:text="${siteSettings.get('siteName') ?: '吐槽罐罐'}"></span> All Rights Reserved
+        </p>
+    </div>
+</footer>
+</html>

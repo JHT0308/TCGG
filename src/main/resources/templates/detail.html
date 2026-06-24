@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${tucao.title}"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body { background: #f0f2f5; }
+        .detail-card { border: none; border-radius: 16px; }
+        .author-avatar { width: 60px; height: 60px; object-fit: cover; border: 3px solid #e9ecef; }
+        .comment-avatar { width: 40px; height: 40px; object-fit: cover; }
+        .comment-item { transition: background 0.2s; padding: 16px; border-radius: 10px; }
+        .comment-item:hover { background: #f8f9fa; }
+        .btn-like { border-radius: 20px; padding: 6px 16px; }
+        .btn-like:hover { transform: scale(1.05); }
+        .comment-form-card { border: none; border-radius: 12px; }
+        .reply-form { border-left: 3px solid #667eea; padding-left: 12px; }
+        .content-body { line-height: 1.8; font-size: 1.05rem; color: #333; }
+    </style>
+</head>
+<body>
+<div th:insert="~{common/header}"></div>
+<div class="container py-4" style="max-width:800px;">
+    <!-- 帖子主体 -->
+    <div class="card detail-card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex gap-3 mb-3">
+                <a th:if="${tucao.isAnonymous == null or tucao.isAnonymous == 0}" th:href="@{/tucao/personal(userId=${tucao.userId})}"><img th:src="${tucao.userAvatar}" class="author-avatar rounded-circle"></a>
+                <img th:if="${tucao.isAnonymous != null and tucao.isAnonymous == 1}" th:src="${tucao.userAvatar}" class="author-avatar rounded-circle">
+                <div>
+                    <h4 class="fw-bold mb-1" th:text="${tucao.title}"></h4>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-info bg-opacity-10 text-info rounded-pill" th:text="${tucao.categoryName}"></span>
+                        <span th:if="${tucao.isAnonymous != null and tucao.isAnonymous == 1}" class="badge bg-secondary rounded-pill">匿名</span>
+                        <span class="text-muted small">
+                            <a th:if="${tucao.isAnonymous == null or tucao.isAnonymous == 0}" th:href="@{/tucao/personal(userId=${tucao.userId})}" class="text-muted text-decoration-none fw-bold" th:text="${tucao.userName}"></a>
+                            <span th:if="${tucao.isAnonymous != null and tucao.isAnonymous == 1}" th:text="${tucao.userName}"></span> ·
+                            <span th:text="${#temporals.format(tucao.createTime, 'yyyy-MM-dd HH:mm')}"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="content-body mb-3" th:text="${tucao.content}"></div>
+            <div th:if="${tucao.imgUrl != null and tucao.imgUrl != ''}" class="mb-3">
+                <img th:if="${#strings.endsWith(tucao.imgUrl, '.jpg') or #strings.endsWith(tucao.imgUrl, '.jpeg') or #strings.endsWith(tucao.imgUrl, '.png') or #strings.endsWith(tucao.imgUrl, '.gif') or #strings.endsWith(tucao.imgUrl, '.webp') or #strings.endsWith(tucao.imgUrl, '.svg') or #strings.endsWith(tucao.imgUrl, '.bmp')}"
+                     th:src="${tucao.imgUrl}" class="img-fluid rounded">
+                <video th:if="${#strings.endsWith(tucao.imgUrl, '.mp4') or #strings.endsWith(tucao.imgUrl, '.webm') or #strings.endsWith(tucao.imgUrl, '.mov') or #strings.endsWith(tucao.imgUrl, '.avi')}"
+                       th:src="${tucao.imgUrl}" controls class="rounded" style="max-width:100%;max-height:500px;"></video>
+                <a th:if="${not (#strings.endsWith(tucao.imgUrl, '.jpg') or #strings.endsWith(tucao.imgUrl, '.jpeg') or #strings.endsWith(tucao.imgUrl, '.png') or #strings.endsWith(tucao.imgUrl, '.gif') or #strings.endsWith(tucao.imgUrl, '.webp') or #strings.endsWith(tucao.imgUrl, '.svg') or #strings.endsWith(tucao.imgUrl, '.bmp') or #strings.endsWith(tucao.imgUrl, '.mp4') or #strings.endsWith(tucao.imgUrl, '.webm') or #strings.endsWith(tucao.imgUrl, '.mov') or #strings.endsWith(tucao.imgUrl, '.avi'))}"
+                   th:href="${tucao.imgUrl}" target="_blank" class="btn btn-outline-primary rounded-pill">
+                    &#128206; 下载附件
+                </a>
+            </div>
+            <hr>
+            <div class="d-flex align-items-center gap-2">
+                <button id="likeBtn" th:classappend="${isLiked} ? 'btn-danger' : 'btn-outline-danger'" class="btn btn-like">
+                    <span th:text="${isLiked} ? '&#10084;' : '&#9825;'"></span>
+                    <span id="likeCount" th:text="${tucao.likeCount}"></span>
+                </button>
+                <span class="text-muted small ms-2">
+                    <span th:text="${tucao.commentCount}"></span> 条评论
+                </span>
+                <div class="ms-auto d-flex gap-2" th:if="${loginUser != null and loginUser.id != tucao.userId and (tucao.isAnonymous == null or tucao.isAnonymous == 0)}">
+                    <button id="followBtn" th:classappend="${isFollowing} ? 'btn-secondary' : 'btn-outline-primary'"
+                            class="btn btn-sm rounded-pill px-3"
+                            th:attr="data-user-id=${tucao.userId}"
+                            onclick="toggleFollow()">
+                        <span th:text="${isFollowing} ? '已关注' : '关注'"></span>
+                    </button>
+                    <a th:href="@{/message/chat(toUserId=${tucao.userId})}" class="btn btn-sm btn-outline-success rounded-pill px-3">私信</a>
+                </div>
+                <a th:if="${loginUser != null and (loginUser.id == tucao.userId or loginUser.role == 1)}"
+                   th:href="@{/tucao/delete(id=${tucao.id})}" class="btn btn-sm btn-outline-danger ms-auto"
+                   onclick="return confirm('确定删除帖子？')">删除帖子</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 发表评论 -->
+    <div th:if="${loginUser != null}" class="card comment-form-card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h6 class="fw-bold mb-3">发表评论</h6>
+            <form th:action="@{/comment/add}" method="post">
+                <input type="hidden" name="tucaoId" th:value="${tucao.id}">
+                <input type="hidden" name="parentId" value="0">
+                <input type="hidden" name="replyUserId" value="0">
+                <textarea name="content" class="form-control mb-3" rows="3" placeholder="写下你的评论..." required></textarea>
+                <button class="btn btn-primary btn-sm rounded-pill px-3">提交评论</button>
+            </form>
+        </div>
+    </div>
+    <div th:unless="${loginUser != null}" class="alert alert-light border mb-4 text-center">
+        登录后才可发表评论、点赞，<a href="/user/login" class="fw-bold">立即登录</a>
+    </div>
+
+    <!-- 评论列表 -->
+    <div class="card comment-form-card shadow-sm">
+        <div class="card-body p-4">
+            <h6 class="fw-bold mb-3">全部评论（<span th:text="${tucao.commentCount}"></span>）</h6>
+            <div th:if="${#lists.isEmpty(commentList)}" class="text-center text-muted py-4">
+                暂无评论，快来抢沙发！
+            </div>
+            <div th:each="comment : ${commentList}" class="comment-item mb-2">
+                <div class="d-flex gap-3">
+                    <a th:href="@{/tucao/personal(userId=${comment.userId})}"><img th:src="${comment.userAvatar}" class="comment-avatar rounded-circle"></a>
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center mb-1">
+                            <a th:href="@{/tucao/personal(userId=${comment.userId})}" class="fw-bold text-dark text-decoration-none" th:text="${comment.userName}"></a>
+                            <span th:if="${comment.parentId != 0}" class="text-muted small ms-1">
+                                回复 <span class="text-primary" th:text="${comment.replyUserName}"></span>
+                            </span>
+                            <span class="text-muted small ms-auto" th:text="${#temporals.format(comment.createTime, 'MM-dd HH:mm')}"></span>
+                        </div>
+                        <p class="mb-2" th:text="${comment.content}"></p>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill replyBtn">回复</button>
+                            <a th:if="${loginUser != null and (loginUser.id == comment.userId or loginUser.role == 1)}"
+                               th:href="@{/comment/delete(commentId=${comment.id},tucaoId=${tucao.id})}"
+                               class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('删除评论？')">删除</a>
+                        </div>
+                        <div class="replyForm mt-3 d-none reply-form">
+                            <form th:action="@{/comment/add}" method="post">
+                                <input type="hidden" name="tucaoId" th:value="${tucao.id}">
+                                <input type="hidden" name="parentId" th:value="${comment.id}">
+                                <input type="hidden" name="replyUserId" th:value="${comment.userId}">
+                                <textarea name="content" class="form-control mb-2" rows="2" placeholder="回复评论..." required></textarea>
+                                <button class="btn btn-sm btn-primary rounded-pill px-3">提交回复</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:insert="~{common/footer}"></div>
+<!-- Toast 通知 -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:1050">
+    <div id="toast" class="toast align-items-center text-white border-0 bg-success" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMsg"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+<script>
+    function showToast(msg) {
+        document.getElementById('toastMsg').textContent = msg;
+        new bootstrap.Toast(document.getElementById('toast'), {delay: 1500}).show();
+    }
+    $("#likeBtn").click(function () {
+        var btn = $(this);
+        var tid = [[${tucao.id}]];
+        $.get("/like/toggle", {tucaoId: tid}, function (res) {
+            showToast(res.msg);
+            var count = parseInt(btn.find("#likeCount").text());
+            if (btn.hasClass("btn-danger")) {
+                btn.removeClass("btn-danger").addClass("btn-outline-danger");
+                btn.find("span:first").html("&#9825;");
+                btn.find("#likeCount").text(count - 1);
+            } else {
+                btn.removeClass("btn-outline-danger").addClass("btn-danger");
+                btn.find("span:first").html("&#10084;");
+                btn.find("#likeCount").text(count + 1);
+            }
+        })
+    })
+    $(".replyBtn").click(function () {
+        $(this).closest(".comment-item").find(".replyForm").toggleClass("d-none");
+    })
+    function toggleFollow() {
+        var btn = $("#followBtn");
+        var userId = btn.data("user-id");
+        $.get("/follow/toggle", {userId: userId}, function (res) {
+            showToast(res.data);
+            if (btn.hasClass("btn-outline-primary")) {
+                btn.removeClass("btn-outline-primary").addClass("btn-secondary");
+                btn.find("span").text("已关注");
+            } else {
+                btn.removeClass("btn-secondary").addClass("btn-outline-primary");
+                btn.find("span").text("关注");
+            }
+        })
+    }
+</script>
+</body>
+</html>

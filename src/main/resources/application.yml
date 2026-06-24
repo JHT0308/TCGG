@@ -1,0 +1,43 @@
+# 服务端口
+server:
+  port: 8088
+  servlet:
+    context-path: /
+  tomcat:
+    max-http-form-post-size: 100MB
+    max-swallow-size: 100MB
+
+
+
+
+# 数据库配置
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/code20232122035?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowMultiQueries=true
+    username: root  # 改成你的mysql账号
+    password: 123456  # 改成你的mysql密码
+  # Thymeleaf缓存关闭，开发实时刷新页面
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+
+
+
+# MyBatis-Plus配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true # 开启下划线转驼峰
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 打印SQL日志
+  global-config:
+    db-config:
+      id-type: assign_id # 主键策略
+

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>个人设置</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body { background: #f0f2f5; }
+        .settings-card { border: none; border-radius: 16px; overflow: hidden; }
+        .settings-header { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; padding: 30px; }
+        .settings-body { padding: 30px; }
+        .setting-section { margin-bottom: 24px; }
+        .setting-section:last-child { margin-bottom: 0; }
+        .setting-title { font-weight: 600; font-size: 0.9rem; color: #667eea; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f2f5; }
+        .setting-item:last-child { border-bottom: none; }
+        .form-control:focus, .form-select:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.15); }
+        .btn-save { background: linear-gradient(135deg, #667eea, #764ba2); border: none; }
+        .btn-save:hover { background: linear-gradient(135deg, #5a6fd6, #6a4292); }
+        .form-check-input:checked { background-color: #667eea; border-color: #667eea; }
+    </style>
+</head>
+<body>
+<div th:insert="~{common/header}"></div>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card settings-card shadow-lg">
+                <div class="settings-header">
+                    <h4 class="mb-1 fw-bold">&#9881;&#65039; 个人设置</h4>
+                    <p class="mb-0 opacity-75 small">自定义你的使用体验</p>
+                </div>
+                <div class="settings-body">
+                    <div th:if="${saveSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        设置保存成功！
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <form th:action="@{/user/saveSettings}" method="post">
+                        <!-- 显示设置 -->
+                        <div class="setting-section">
+                            <div class="setting-title">显示设置</div>
+                            <div class="setting-item">
+                                <div>
+                                    <div class="fw-bold">主题模式</div>
+                                    <small class="text-muted">选择浅色或深色主题</small>
+                                </div>
+                                <select name="theme" class="form-select" style="width: auto;">
+                                    <option value="light" th:selected="${setting.theme == 'light'}">浅色模式</option>
+                                    <option value="dark" th:selected="${setting.theme == 'dark'}">深色模式</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <div>
+                                    <div class="fw-bold">字体大小</div>
+                                    <small class="text-muted">调整页面字体大小</small>
+                                </div>
+                                <select name="fontSize" class="form-select" style="width: auto;">
+                                    <option value="12" th:selected="${setting.fontSize == 12}">小</option>
+                                    <option value="14" th:selected="${setting.fontSize == 14}">中（默认）</option>
+                                    <option value="16" th:selected="${setting.fontSize == 16}">大</option>
+                                    <option value="18" th:selected="${setting.fontSize == 18}">特大</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 通知设置 -->
+                        <div class="setting-section">
+                            <div class="setting-title">通知设置</div>
+                            <div class="setting-item">
+                                <div>
+                                    <div class="fw-bold">点赞通知</div>
+                                    <small class="text-muted">有人点赞你的帖子时通知</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input type="hidden" name="notifyLike" value="false">
+                                    <input class="form-check-input" type="checkbox" name="notifyLike" value="true"
+                                           th:checked="${setting.notifyLike}" id="notifyLike">
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div>
+                                    <div class="fw-bold">评论通知</div>
+                                    <small class="text-muted">有人评论你的帖子时通知</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input type="hidden" name="notifyComment" value="false">
+                                    <input class="form-check-input" type="checkbox" name="notifyComment" value="true"
+                                           th:checked="${setting.notifyComment}" id="notifyComment">
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div>
+                                    <div class="fw-bold">回复通知</div>
+                                    <small class="text-muted">有人回复你的评论时通知</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input type="hidden" name="notifyReply" value="false">
+                                    <input class="form-check-input" type="checkbox" name="notifyReply" value="true"
+                                           th:checked="${setting.notifyReply}" id="notifyReply">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 账号安全 -->
+                        <div class="setting-section">
+                            <div class="setting-title">账号安全</div>
+                            <div class="setting-item">
+                                <div>
+                                    <div class="fw-bold">修改密码</div>
+                                    <small class="text-muted">定期修改密码以保障账号安全</small>
+                                </div>
+                                <a href="/user/personal" class="btn btn-sm btn-outline-primary rounded-pill">去修改</a>
+                            </div>
+                            <div class="setting-item">
+                                <div>
+                                    <div class="fw-bold">修改头像</div>
+                                    <small class="text-muted">上传新的头像图片</small>
+                                </div>
+                                <a href="/user/personal" class="btn btn-sm btn-outline-primary rounded-pill">去修改</a>
+                            </div>
+                        </div>
+
+                        <hr>
+                        <button type="submit" class="btn btn-save text-white px-4">保存设置</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:insert="~{common/footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

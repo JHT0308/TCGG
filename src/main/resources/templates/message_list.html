@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>私信列表</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <style>
+        body { background: #f0f2f5; }
+        .card { border: none; border-radius: 16px; }
+        .msg-item { padding: 15px 20px; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; cursor: pointer; text-decoration: none; display: block; color: inherit; }
+        .msg-item:hover { background: #f8f9ff; }
+        .msg-item:last-child { border-bottom: none; }
+        .user-avatar { width: 50px; height: 50px; object-fit: cover; border-radius: 50%; }
+        .unread-badge { background: #ff4757; color: #fff; border-radius: 50%; min-width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+        .last-msg { color: #999; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+        .msg-time { color: #bbb; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div th:insert="~{common/header}"></div>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-bold mb-0">私信</h5>
+                        <span th:if="${unreadCount > 0}" class="badge bg-danger" th:text="${unreadCount} + ' 条未读'"></span>
+                    </div>
+                    <div th:if="${#lists.isEmpty(conversations)}" class="text-center text-muted py-5">
+                        暂无私信，去关注的人主页发私信吧
+                    </div>
+                    <a th:each="c : ${conversations}" th:href="@{/message/chat(toUserId=${c.userId})}" class="msg-item">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="position-relative">
+                                <img th:src="${c.avatar}" class="user-avatar">
+                                <span th:if="${c.unreadCount > 0}" class="unread-badge position-absolute top-0 end-0"
+                                      th:text="${c.unreadCount}"></span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold" th:text="${c.nickname}"></span>
+                                    <span class="msg-time" th:text="${#temporals.format(c.lastTime, 'MM-dd HH:mm')}"></span>
+                                </div>
+                                <div class="last-msg">
+                                    <span th:if="${c.isSelf}" class="text-muted">我: </span>
+                                    <span th:text="${c.lastMessage}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:insert="~{common/footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
